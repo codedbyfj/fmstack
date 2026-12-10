@@ -1,0 +1,29 @@
+{
+	"name": "fmstack",
+	"displayName": "fmstack",
+	"version": "0.1.0",
+	"description": "Rigorous, multi-harness agent workflows and engineering principles for Cursor, Antigravity, Claude Code, OpenCode, and VS Code.",
+	"author": {
+		"name": "fmstack"
+	},
+	"license": "MIT",
+	"logo": "assets/logo.png",
+	"keywords": [
+		"fmstack",
+		"fm-mode",
+		"workflow",
+		"principles",
+		"agent-style",
+		"subagents",
+		"unslop"
+	],
+	"category": "developer-tools",
+	"tags": [
+		"workflow",
+		"principles",
+		"review",
+		"planning"
+	],
+	"skills": "./skills/",
+	"agents": "./agents/"
+}

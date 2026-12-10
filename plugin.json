@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fmstack",
+  "displayName": "fmstack",
+  "version": "0.1.0",
+  "description": "Rigorous, multi-harness agent workflows and engineering principles for Antigravity, Cursor, Claude Code, OpenCode, and VS Code.",
+  "author": {
+    "name": "fmstack"
+  },
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Use fm-mode to debug and fix this issue with runtime verification",
+    "Run /setup-fmstack to configure my model and reasoning budget",
+    "Use /interrogate to review my current diff from multiple angles"
+  ],
+  "keywords": [
+    "fmstack",
+    "fm-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop"
+  ]
+}
