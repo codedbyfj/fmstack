@@ -1,6 +1,6 @@
 {
   "name": "fmstack",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Rigorous, multi-harness agent workflows and engineering principles for Antigravity, Cursor, Claude Code, OpenCode, VS Code/Copilot, and Codex.",
   "type": "module",
   "engines": {
