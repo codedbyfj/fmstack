@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build target bundles
+        run: node scripts/build-targets.mjs
+
+      - name: Verify target entrypoints and stripped agent frontmatter
+        run: |
+          for f in \
+            dist/antigravity/fmstack/plugin.json \
+            dist/antigravity/fmstack/rules/AGENTS.md \
+            dist/opencode/fmstack/AGENTS.md \
+            dist/opencode/fmstack/.opencode/skills/fm-mode/SKILL.md \
+            dist/opencode/fmstack/.opencode/agents/fm-agent.md \
+            dist/vscode/fmstack/.github/copilot-instructions.md \
+            dist/vscode/fmstack/.github/agents/fm-agent.agent.md \
+            dist/codex/fmstack/AGENTS.md \
+            dist/codex/fmstack/.agents/skills/fm-mode/SKILL.md \
+            dist/claude-code/fmstack/CLAUDE.md \
+            dist/claude-code/fmstack/skills/fm-mode/SKILL.md
+          do
+            test -f "$f"
+          done
+          if grep -rnE "^(model|is_background):" dist/*/fmstack/agents dist/*/fmstack/.opencode/agents dist/*/fmstack/.github/agents 2>/dev/null; then
+            echo "Found unstripped Cursor frontmatter in built agents"
+            exit 1
+          fi
+
+      - name: Smoke-test install, update, and uninstall
+        run: |
+          TMP_DIR="$(mktemp -d)"
+          node scripts/install.mjs install all --project "$TMP_DIR"
+          node scripts/install.mjs update all --project "$TMP_DIR"
+          node scripts/install.mjs uninstall all --project "$TMP_DIR"
+          rm -rf "$TMP_DIR"
+
+      - name: Verify npm package tarball
+        run: npm pack --dry-run

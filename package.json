@@ -6,12 +6,25 @@
   "engines": {
     "node": ">=22"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codedbyfj/fmstack.git"
+  },
+  "homepage": "https://github.com/codedbyfj/fmstack#readme",
+  "bugs": {
+    "url": "https://github.com/codedbyfj/fmstack/issues"
+  },
+  "scripts": {
+    "build": "node scripts/build-targets.mjs",
+    "prepublishOnly": "node scripts/build-targets.mjs"
+  },
   "bin": {
     "fmstack": "./scripts/install.mjs"
   },
   "files": [
     "scripts/",
     "skills/",
+    "!skills/statechart/scripts/test/**",
     "agents/",
     "rules/",
     "docs/harness/",
