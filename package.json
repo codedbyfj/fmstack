@@ -1,0 +1,35 @@
+{
+  "name": "fmstack",
+  "version": "0.1.0",
+  "description": "Rigorous, multi-harness agent workflows and engineering principles for Antigravity, Cursor, Claude Code, OpenCode, VS Code/Copilot, and Codex.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "fmstack": "./scripts/install.mjs"
+  },
+  "files": [
+    "scripts/",
+    "skills/",
+    "agents/",
+    "rules/",
+    "docs/harness/",
+    "assets/",
+    "plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "fmstack",
+    "fm-mode",
+    "agent-skills",
+    "antigravity",
+    "opencode",
+    "copilot",
+    "codex",
+    "claude-code",
+    "cursor"
+  ],
+  "license": "MIT"
+}

@@ -14,11 +14,22 @@ fork it. improve it. make it yours. PRs are welcome!
 
 ## install
 
-build all target bundles and install for your IDE or CLI with one command (zero dependencies, requires Node.js):
+without cloning (via npm `npx`, requires Node.js 22+):
 
 ```bash
-node scripts/build-targets.mjs
+npx fmstack <target>
+npx fmstack update <target>
+npx fmstack uninstall <target>
+```
+
+or from a local clone (`install` and `update` both rebuild `dist/` first):
+
+```bash
 node scripts/install.mjs <target>
+node scripts/install.mjs update <target>
+node scripts/install.mjs uninstall <target>
+node scripts/install.mjs --help
+node scripts/build-targets.mjs   # build dist/ bundles only
 ```
 
 Supported `<target>` values: `antigravity`, `opencode`, `vscode`, `copilot`, `codex`, `claude-code`, or `all`. Pass `--project <dir>` to install into a specific repository instead of your global user config:
