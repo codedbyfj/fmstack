@@ -16,6 +16,7 @@
   },
   "scripts": {
     "build": "node scripts/build-targets.mjs",
+    "version": "node scripts/sync-version.mjs && git add plugin.json .cursor-plugin/plugin.json",
     "prepublishOnly": "node scripts/build-targets.mjs"
   },
   "bin": {
