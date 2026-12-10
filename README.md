@@ -14,22 +14,36 @@ fork it. improve it. make it yours. PRs are welcome!
 
 ## install
 
-```bash
-/add-plugin fmstack
-```
-
-in claude code:
+without cloning (via npm `npx`, requires Node.js 22+):
 
 ```bash
-/plugin marketplace add cursor/plugins
-/plugin install fmstack@cursor-plugins
+npx fmstack <target>
+npx fmstack update <target>
+npx fmstack uninstall <target>
 ```
 
-claude code leaves auto-update off for third-party marketplaces, so fmstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `cursor-plugins`, and choose **enable auto-update**. to update once by hand, run `claude plugin update fmstack@cursor-plugins`.
+or from a local clone (`install` and `update` both rebuild `dist/` first):
 
-claude code prefixes plugin commands and agents, so `/fm-mode` is `/fmstack:fm-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/fmstack:setup-fmstack` writes your model choices to `~/.claude/rules/fmstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
+```bash
+node scripts/install.mjs <target>
+node scripts/install.mjs update <target>
+node scripts/install.mjs uninstall <target>
+node scripts/install.mjs --help
+node scripts/build-targets.mjs   # build dist/ bundles only
+```
 
-claude code installs a generated copy of fmstack, including this readme and the guide, from [`harness/fmstack/`](https://github.com/cursor/plugins/tree/main/harness/fmstack) at the repository root. after you change fmstack, run `node scripts/generate-fmstack-harness-trees.mjs` from the repository root and commit the result. ci fails while the generated copy is out of date.
+Supported `<target>` values: `antigravity`, `opencode`, `vscode`, `copilot`, `codex`, `claude-code`, or `all`. Pass `--project <dir>` to install into a specific repository instead of your global user config:
+
+| harness (IDE & CLI) | global install destination | project install (`--project <dir>`) | adapter guide |
+|---|---|---|---|
+| **Google Antigravity** (`agy` CLI & IDE) | `~/.gemini/config/plugins/fmstack/` | `<dir>/.agents/skills/` | [antigravity.md](./docs/harness/antigravity.md) |
+| **OpenCode** (`opencode` CLI) | `~/.config/opencode/` | `<dir>/.opencode/` + `AGENTS.md` | [opencode.md](./docs/harness/opencode.md) |
+| **VS Code & Copilot CLI** (`copilot`) | `~/.copilot/` | `<dir>/.github/` | [vscode.md](./docs/harness/vscode.md) |
+| **OpenAI Codex** (`codex` CLI & App) | `~/.codex/` | `<dir>/.agents/skills/` + `AGENTS.md` | [codex.md](./docs/harness/codex.md) |
+| **Claude Code** (`claude` CLI) | `~/.claude/` | `<dir>/CLAUDE.md` + `skills/` | [claude-code.md](./docs/harness/claude-code.md) |
+| **Cursor** | `/add-plugin fmstack` (uses repo root) | — | — |
+
+Note: `automations/benny/` contains optional Cursor Automations templates and is skipped on non-Cursor harnesses (see each adapter guide).
 
 ## get started
 

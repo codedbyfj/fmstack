@@ -1,6 +1,6 @@
-# fmstack in VS Code (GitHub Copilot)
+# fmstack in VS Code & GitHub Copilot (IDE + Copilot CLI)
 
-fmstack skills use Cursor names. In VS Code, read this file once per session, then map each Cursor name in a skill with the tables below. `<fmstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so.
+fmstack skills use Cursor names. In VS Code Copilot or GitHub Copilot CLI (`copilot`), read this file once per session, then map each Cursor name in a skill with the tables below. `<fmstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so.
 
 ## Tools
 
@@ -23,13 +23,13 @@ fmstack skills use Cursor names. In VS Code, read this file once per session, th
 | `environment: "cloud"` | Use a local `git worktree` and pass its path in the prompt. |
 | `resume` | Start a new subagent run with the prior summary pasted into the prompt. |
 
-## Paths
+## Paths (Project & Copilot CLI Global)
 
-| Cursor | VS Code (Copilot) |
+| Cursor | VS Code & Copilot CLI |
 | --- | --- |
-| `.cursor/skills/` | `.github/skills/` |
-| `.cursor/agents/` | `.github/agents/*.agent.md` |
-| `.cursor/rules/*.mdc` | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` |
+| `.cursor/skills/`, `~/.cursor/skills/` | `.github/skills/`, `~/.copilot/skills/` |
+| `.cursor/agents/` | `.github/agents/*.agent.md`, `~/.copilot/agents/*.agent.md` |
+| `.cursor/rules/*.mdc`, `~/.cursor/rules/fmstack-models.mdc` | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `~/.copilot/copilot-instructions.md` |
 
 ## Cursor-only features
 

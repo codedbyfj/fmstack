@@ -37,13 +37,17 @@ fmstack skills use Cursor names. In Google Antigravity, read this file once per 
 | `auto` or `inherit-parent` | `Model: "inherit"` |
 | `~/.cursor/rules/fmstack-models.mdc` | `rules/AGENTS.md` inside the plugin (or `~/.gemini/config/plugins/fmstack/rules/AGENTS.md`). |
 
-## Paths
+## Paths (IDE & `agy` CLI)
+
+Both Antigravity IDE and the `agy` CLI share the same plugin/skill discovery paths:
 
 | Cursor | Google Antigravity |
 | --- | --- |
 | `.cursor/skills/`, `~/.cursor/skills/` | `.agents/skills/`, `~/.gemini/config/skills/` |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/`, `plugin.json` |
+| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/fmstack/`, `plugin.json` |
 | `.cursor/rules/*.mdc`, always-applied rules | `rules/AGENTS.md` (plain markdown, no frontmatter), `AGENTS.md`, or `GEMINI.md` |
+
+In headless or non-interactive `agy` CLI runs where `ask_question` is unavailable, ask clarifying questions in plain text (or state the assumption and proceed when unambiguous).
 
 ## Cursor-only features
 

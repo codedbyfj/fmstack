@@ -59,12 +59,12 @@ function buildAntigravity() {
 function buildOpenCode() {
   const out = path.join(distRoot, 'opencode', 'fmstack');
   const agentsDoc = [
-    '# fmstack (OpenCode)',
+    '# fmstack (OpenCode IDE & CLI)',
     '',
     'Read `docs/harness/opencode.md` once per session to map Cursor tool names in `fmstack` skills to OpenCode.',
     '',
-    '- Entry point: `skills/fm-mode/SKILL.md`',
-    '- Agents: `agents/fm-agent.md`, `agents/comment-sicko.md`',
+    '- Entry point: `.opencode/skills/fm-mode/SKILL.md` (or `~/.config/opencode/skills/fm-mode/SKILL.md`)',
+    '- Agents: `.opencode/agents/fm-agent.md`, `.opencode/agents/comment-sicko.md`',
     '',
   ].join('\n');
 
@@ -73,18 +73,18 @@ function buildOpenCode() {
     path.join(root, 'docs', 'harness', 'opencode.md'),
     path.join(out, 'docs', 'harness', 'opencode.md')
   );
-  copyDir(path.join(root, 'skills'), path.join(out, 'skills'));
-  writeAgents(path.join(out, 'agents'));
+  copyDir(path.join(root, 'skills'), path.join(out, '.opencode', 'skills'));
+  writeAgents(path.join(out, '.opencode', 'agents'));
 }
 
 function buildVSCode() {
   const out = path.join(distRoot, 'vscode', 'fmstack');
   const copilotInstructions = [
-    '# fmstack (VS Code / GitHub Copilot)',
+    '# fmstack (VS Code & GitHub Copilot CLI)',
     '',
-    'Read `docs/harness/vscode.md` once per session to map Cursor tool names in `fmstack` skills to VS Code Copilot.',
+    'Read `docs/harness/vscode.md` once per session to map Cursor tool names in `fmstack` skills to VS Code / Copilot CLI.',
     '',
-    '- Entry point: `.github/skills/fm-mode/SKILL.md`',
+    '- Entry point: `.github/skills/fm-mode/SKILL.md` (or `~/.copilot/skills/fm-mode/SKILL.md`)',
     '- Agents: `.github/agents/fm-agent.agent.md`, `.github/agents/comment-sicko.agent.md`',
     '',
   ].join('\n');
@@ -98,9 +98,59 @@ function buildVSCode() {
   writeAgents(path.join(out, '.github', 'agents'), '.agent.md');
 }
 
-fs.rmSync(distRoot, { recursive: true, force: true });
-buildAntigravity();
-buildOpenCode();
-buildVSCode();
+function buildCodex() {
+  const out = path.join(distRoot, 'codex', 'fmstack');
+  const agentsDoc = [
+    '# fmstack (OpenAI Codex CLI & App)',
+    '',
+    'Read `docs/harness/codex.md` once per session to map Cursor tool names in `fmstack` skills to Codex.',
+    '',
+    '- Entry point: `.agents/skills/fm-mode/SKILL.md` (or `~/.codex/skills/fm-mode/SKILL.md`)',
+    '- Agents: `agents/fm-agent.md`, `agents/comment-sicko.md`',
+    '',
+  ].join('\n');
 
-console.log('Built bundles in dist/: antigravity/fmstack, opencode/fmstack, vscode/fmstack');
+  writeText(path.join(out, 'AGENTS.md'), agentsDoc);
+  copyFile(
+    path.join(root, 'docs', 'harness', 'codex.md'),
+    path.join(out, 'docs', 'harness', 'codex.md')
+  );
+  copyDir(path.join(root, 'skills'), path.join(out, '.agents', 'skills'));
+  writeAgents(path.join(out, 'agents'));
+}
+
+function buildClaudeCode() {
+  const out = path.join(distRoot, 'claude-code', 'fmstack');
+  const claudeDoc = [
+    '# fmstack (Claude Code CLI)',
+    '',
+    'Read `docs/harness/claude-code.md` once per session to map Cursor tool names in `fmstack` skills to Claude Code.',
+    '',
+    '- Entry point: `skills/fm-mode/SKILL.md`',
+    '- Agents: `agents/fm-agent.md`, `agents/comment-sicko.md`',
+    '',
+  ].join('\n');
+
+  writeText(path.join(out, 'CLAUDE.md'), claudeDoc);
+  copyFile(
+    path.join(root, 'docs', 'harness', 'claude-code.md'),
+    path.join(out, 'docs', 'harness', 'claude-code.md')
+  );
+  copyDir(path.join(root, 'skills'), path.join(out, 'skills'));
+  writeAgents(path.join(out, 'agents'));
+}
+
+export function buildAll() {
+  fs.rmSync(distRoot, { recursive: true, force: true });
+  buildAntigravity();
+  buildOpenCode();
+  buildVSCode();
+  buildCodex();
+  buildClaudeCode();
+}
+
+if (import.meta.main) {
+  buildAll();
+  console.log('Built bundles in dist/: antigravity/fmstack, opencode/fmstack, vscode/fmstack, codex/fmstack, claude-code/fmstack');
+  console.log('Install with: node scripts/install.mjs <antigravity|opencode|vscode|copilot|codex|claude-code|all> [--project <dir>]');
+}

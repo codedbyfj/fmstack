@@ -45,7 +45,15 @@ Every real slug written must be in the detected set and at `xhigh` or below. `in
 
 ### 5. Write the rule
 
-Write `~/.cursor/rules/fmstack-models.mdc` with `alwaysApply: true`, the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels fm-mode uses. Overwrite the whole file so re-runs stay idempotent. Shape:
+Write the model config to the active harness's rule file:
+- **Cursor:** `~/.cursor/rules/fmstack-models.mdc` (with `alwaysApply: true` YAML frontmatter)
+- **Claude Code:** `~/.claude/rules/fmstack-models.md`
+- **Google Antigravity (IDE & `agy` CLI):** `~/.gemini/config/plugins/fmstack/rules/AGENTS.md` (plain markdown, no YAML frontmatter)
+- **OpenCode (`opencode` CLI):** `~/.config/opencode/AGENTS.md` (or project `AGENTS.md`)
+- **OpenAI Codex (`codex` CLI):** `~/.codex/AGENTS.md` (or project `AGENTS.md`)
+- **VS Code & Copilot CLI:** `~/.copilot/copilot-instructions.md` (or project `.github/copilot-instructions.md`)
+
+Include the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels fm-mode uses. Overwrite the fmstack model block (or whole file for dedicated rule files) so re-runs stay idempotent. Shape:
 
 ```
 ---
