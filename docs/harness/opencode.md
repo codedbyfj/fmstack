@@ -9,7 +9,7 @@ fmstack skills use Cursor names. In OpenCode, read this file once per session, t
 | `Task` | `task` (subagent invocation) |
 | `AskQuestion` | Ask in plain text. |
 | Open a todolist, or copy steps into the todolist tool | `todowrite` |
-| Run another fmstack skill (`/name` or "the **name** skill") | `read` `<fmstack>/skills/<name>/SKILL.md` and follow it. |
+| Run another fmstack skill (`/name` or "the **name** skill") | `read` `.opencode/skills/<name>/SKILL.md` (or `~/.config/opencode/skills/<name>/SKILL.md`) and follow it. |
 | `Grep`, `Glob` | `grep`, `glob` |
 
 ## Subagent fields
@@ -24,13 +24,15 @@ fmstack skills use Cursor names. In OpenCode, read this file once per session, t
 | `run_in_background: true` | Omit if not supported by the current OpenCode session. |
 | `resume` | Spawn a new task and paste the prior result into its prompt. |
 
-## Paths
+## Paths (Project & `opencode` CLI Global)
 
 | Cursor | OpenCode |
 | --- | --- |
 | `.cursor/skills/`, `~/.cursor/skills/` | `.opencode/skills/`, `~/.config/opencode/skills/` |
 | `.cursor/agents/` | `.opencode/agents/`, `~/.config/opencode/agents/` |
-| `.cursor/rules/*.mdc` | `AGENTS.md` (project root) or `~/.config/opencode/AGENTS.md` |
+| `.cursor/rules/*.mdc`, `~/.cursor/rules/fmstack-models.mdc` | `AGENTS.md` (project root) or `~/.config/opencode/AGENTS.md` |
+
+In headless `opencode run` CLI sessions, ask in plain text only when blocked; otherwise state assumptions and proceed.
 
 ## Cursor-only features
 
