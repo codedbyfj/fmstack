@@ -1,16 +1,10 @@
 # fmstack
 
-i'm [fm]. i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+**fmstack** brings rigorous, anti-slop engineering workflows, 24 core principles, and multi-agent playbooks to **Google Antigravity (IDE & `agy` CLI)**, **OpenCode**, **VS Code & Copilot CLI**, **OpenAI Codex**, **Claude Code**, and **Cursor**.
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first. 
+The goal is not to maximize lines of code — it's the opposite: write less, higher-quality, runtime-verified code across any AI coding harness.
 
-**fmstack is my answer.** these are the same skills i use every day to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. fmstack helps you write less, but higher quality code.
-
-**fmstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `fm-mode` and trust that they'll apply rigorous engineering principles to their work.
-
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with fmstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
-
-fork it. improve it. make it yours. PRs are welcome! 
+*(Forked from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan under the MIT License, rebranded and rebuilt for multi-harness IDE & CLI workflows.)*
 
 ## install
 
@@ -116,9 +110,7 @@ when invoked it:
 
 the full rules and playbooks live in [`skills/fm-mode/SKILL.md`](./skills/fm-mode/SKILL.md).
 
-to keep [`/fm-mode`](./skills/fm-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
-
-[`/fm-mode`](./skills/fm-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
+In **Cursor**, to keep [`/fm-mode`](./skills/fm-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. That makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), and it pairs well with Cursor's `/loop` command. In other harnesses (Antigravity, OpenCode, Copilot, Codex, Claude Code), invoke `/fm-mode` or reference `skills/fm-mode/SKILL.md` per the adapter guide.
 
 ## skills
 
@@ -274,17 +266,17 @@ twenty-four short skills, one principle each. `fm-mode` indexes them inline and 
 
 ## not shipped here
 
-a few things `fm-mode` references but doesn't bundle:
+a few Cursor-only extras that `fm-mode` mentions are not bundled:
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
+- `/deslop` and the `deslop` skill ship in Cursor's `cursor-team-kit` plugin.
 - `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `fm-mode`, pr-status requests go to the [babysit playbook](./skills/fm-mode/playbooks/babysit.md) instead.
+- `/create-skill` and `/autopilot` are Cursor built-ins. Inside `fm-mode`, PR-status requests go to the [babysit playbook](./skills/fm-mode/playbooks/babysit.md) instead.
 
-install `cursor-team-kit` alongside fmstack if you want the full set.
+On Cursor, install `cursor-team-kit` alongside fmstack if you want those extras. On other harnesses, they are automatically skipped or mapped by the harness adapter.
 
 ## why are there no planning skills?
 
-cursor already has a great plan mode which works great with fmstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/fm-mode`](./skills/fm-mode/SKILL.md) covers it, but it's not a default. 
+Most harnesses already have built-in plan modes that work alongside fmstack, and the best spec is working, verified code. If you do want a structured plan, [`/fm-mode`](./skills/fm-mode/SKILL.md) covers it, but it's not a separate default skill.
 
 ## make it yours
 
@@ -296,11 +288,11 @@ models are configurable too. type [`/setup-fmstack`](./skills/setup-fmstack/SKIL
 
 when a default changes, a rule written before the change still pins the old default until you run `/setup-fmstack` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
 
-## automations
+## automations (Cursor-only)
 
-fmstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
+The source repository also includes an optional `automations/benny/` pack (not included in the npm package). Benny triages Slack issue reports, then reproduces and fixes confirmed bugs with real UI evidence.
 
-to set it up, point cursor at [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables fmstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
+To set it up in Cursor, point Cursor at `automations/benny/FOR_AGENTS.md`. On non-Cursor harnesses, `automations/benny/` is skipped (Antigravity users can use the `schedule` tool / `automation` skill).
 
 ## license
 
