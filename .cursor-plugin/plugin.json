@@ -1,18 +1,16 @@
 {
-	"name": "pstack",
-	"displayName": "pstack",
+	"name": "fmstack",
+	"displayName": "fmstack",
 	"version": "0.15.51",
-	"description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+	"description": "Rigorous, multi-harness agent workflows and engineering principles for Cursor, Antigravity, Claude Code, OpenCode, and VS Code.",
 	"author": {
-		"name": "Lauren Tan"
+		"name": "fmstack"
 	},
-	"homepage": "https://github.com/cursor/plugins/tree/main/pstack",
-	"repository": "https://github.com/cursor/plugins",
 	"license": "MIT",
 	"logo": "assets/logo.png",
 	"keywords": [
-		"pstack",
-		"poteto-mode",
+		"fmstack",
+		"fm-mode",
 		"workflow",
 		"principles",
 		"agent-style",
