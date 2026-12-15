@@ -2,13 +2,28 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildAll } from './build-targets.mjs';
+import readline from 'node:readline/promises';
+import { buildAll, copyFile } from './build-targets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const distRoot = path.join(root, 'dist');
 
 const VALID_ACTIONS = new Set(['install', 'update', 'uninstall']);
-const VALID_TARGETS = ['antigravity', 'opencode', 'vscode', 'copilot', 'codex', 'claude-code', 'all'];
+const TARGET_CHOICES = [
+  { id: 'antigravity', label: 'Google Antigravity (IDE & agy CLI)' },
+  { id: 'opencode', label: 'OpenCode' },
+  { id: 'vscode', label: 'VS Code & GitHub Copilot' },
+  { id: 'codex', label: 'OpenAI Codex (CLI & App)' },
+  { id: 'claude-code', label: 'Claude Code' },
+  { id: 'cursor', label: 'Cursor' },
+  { id: 'windsurf', label: 'Windsurf' },
+  { id: 'gemini-cli', label: 'Gemini CLI' },
+  { id: 'cline', label: 'Cline' },
+  { id: 'roo-code', label: 'Roo Code' },
+  { id: 'agents', label: 'Universal AGENTS.md (Kiro, Junie, Amp, Goose, Trae, Droid, Crush)' },
+];
+const ALL_TARGETS = TARGET_CHOICES.map((c) => c.id);
+const VALID_TARGETS = [...ALL_TARGETS, 'copilot', 'all'];
 const START_MARK = '<!-- fmstack:start -->';
 const END_MARK = '<!-- fmstack:end -->';
 
@@ -61,15 +76,6 @@ function removeDirEntries(src, dest) {
     fs.rmSync(path.join(dest, entry), { recursive: true, force: true });
   }
   if (fs.readdirSync(dest).length === 0) fs.rmdirSync(dest);
-}
-
-function copyFile(src, dest) {
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.copyFileSync(src, dest);
-}
-
-function removeFile(dest) {
-  fs.rmSync(dest, { force: true });
 }
 
 function stripFmstackBlock(content) {
@@ -181,6 +187,32 @@ function buildInstallPlan(target, projectDir) {
     })(),
   };
 
+  const standardPlans = {
+    cursor: [path.join(home, '.cursor'), '.cursor', 'Cursor'],
+    windsurf: [path.join(home, '.codeium', 'windsurf'), '.windsurf', 'Windsurf'],
+    'gemini-cli': [path.join(home, '.gemini'), '.gemini', 'Gemini CLI'],
+    cline: [path.join(home, '.cline'), '.cline', 'Cline'],
+    'roo-code': [path.join(home, '.roo'), '.roo', 'Roo Code'],
+    agents: [path.join(home, '.agents'), '.agents', 'your agent tool'],
+  };
+
+  if (standardPlans[normalized]) {
+    const [globalRoot, projectSub, label] = standardPlans[normalized];
+    const dest = projectDir ? path.join(projectDir, projectSub) : globalRoot;
+    const agentsDest = projectDir ? path.join(projectDir, 'AGENTS.md') : path.join(globalRoot, 'AGENTS.md');
+    const skillsDest = normalized === 'agents' && !projectDir ? globalRoot : path.join(dest, 'skills');
+    const entries = [{ kind: 'shared-dir', src: 'skills', dest: skillsDest }];
+    if (normalized !== 'agents' || projectDir) {
+      entries.push({ kind: 'shared-dir', src: 'agents', dest: path.join(dest, 'agents') });
+    }
+    return {
+      bundle,
+      entries,
+      merges: [['AGENTS.md', agentsDest]],
+      next: `Open ${projectDir ?? label} and invoke \`/fm-mode\`.`,
+    };
+  }
+
   return plans[normalized];
 }
 
@@ -190,7 +222,7 @@ function applyPlan(action, name, plan) {
       const src = path.join(plan.bundle, item.src);
       if (item.kind === 'owned-dir') fs.rmSync(item.dest, { recursive: true, force: true });
       else if (item.kind === 'shared-dir' && fs.existsSync(src)) removeDirEntries(src, item.dest);
-      else if (item.kind === 'file') removeFile(item.dest);
+      else if (item.kind === 'file') fs.rmSync(item.dest, { force: true });
     }
     for (const [, dest] of plan.merges) {
       unmergeInstructionFile(dest);
@@ -212,23 +244,63 @@ function applyPlan(action, name, plan) {
 }
 
 function printUsage() {
-  console.log('Usage: fmstack [install|update|uninstall] <target> [--project <dir>]');
+  console.log('Usage: fmstack [install|update|uninstall] [target] [--project <dir>]');
   console.log(`Targets: ${VALID_TARGETS.join(', ')}`);
+}
+
+async function promptTargets() {
+  console.log('Select IDEs/CLIs to install fmstack into:\n');
+  TARGET_CHOICES.forEach((choice, i) => {
+    console.log(`  ${i + 1}. ${choice.id.padEnd(13)} ${choice.label}`);
+  });
+  console.log(`  ${TARGET_CHOICES.length + 1}. ${'all'.padEnd(13)} Install into all targets\n`);
+
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = (await rl.question('Enter numbers (e.g. 1,6) or "all" [Enter to cancel]: ')).trim().toLowerCase();
+    if (!answer) return [];
+    if (answer === 'all' || answer === String(TARGET_CHOICES.length + 1)) return ALL_TARGETS;
+
+    const selected = new Set();
+    for (const part of answer.split(',')) {
+      const idx = Number.parseInt(part.trim(), 10);
+      if (Number.isNaN(idx) || idx < 1 || idx > TARGET_CHOICES.length) {
+        throw new Error(`Invalid selection: ${part.trim()}`);
+      }
+      selected.add(TARGET_CHOICES[idx - 1].id);
+    }
+    return [...selected];
+  } finally {
+    rl.close();
+  }
 }
 
 try {
   const parsed = parseArgs(process.argv);
-  if (parsed.help || !parsed.target || !VALID_TARGETS.includes(parsed.target)) {
+  if (parsed.help) {
     printUsage();
-    process.exit(parsed.help ? 0 : 1);
+    process.exit(0);
+  }
+
+  let targets;
+  if (!parsed.target) {
+    if (!process.stdin.isTTY || !process.stdout.isTTY) {
+      printUsage();
+      process.exit(1);
+    }
+    targets = await promptTargets();
+    if (targets.length === 0) {
+      console.log('Cancelled.');
+      process.exit(0);
+    }
+  } else if (!VALID_TARGETS.includes(parsed.target)) {
+    printUsage();
+    process.exit(1);
+  } else {
+    targets = parsed.target === 'all' ? ALL_TARGETS : [parsed.target];
   }
 
   buildAll();
-
-  const targets =
-    parsed.target === 'all'
-      ? ['antigravity', 'opencode', 'vscode', 'codex', 'claude-code']
-      : [parsed.target];
 
   for (const t of targets) {
     applyPlan(parsed.action, t, buildInstallPlan(t, parsed.projectDir));

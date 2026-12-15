@@ -8,9 +8,10 @@ The goal is not to maximize lines of code — it's the opposite: write less, hig
 
 ## install
 
-without cloning (via npm `npx`, requires Node.js 22+):
+without cloning (via npm `npx`, requires Node.js 22+; use `npx fmstack`, not `npm i fmstack`, so nothing is added to `package.json`):
 
 ```bash
+npx fmstack                    # interactive target picker
 npx fmstack <target>
 npx fmstack update <target>
 npx fmstack uninstall <target>
@@ -26,7 +27,7 @@ node scripts/install.mjs --help
 node scripts/build-targets.mjs   # build dist/ bundles only
 ```
 
-Supported `<target>` values: `antigravity`, `opencode`, `vscode`, `copilot`, `codex`, `claude-code`, or `all`. Pass `--project <dir>` to install into a specific repository instead of your global user config:
+Supported `<target>` values: `antigravity`, `opencode`, `vscode`, `copilot`, `codex`, `claude-code`, `cursor`, `windsurf`, `gemini-cli`, `cline`, `roo-code`, `agents`, or `all`. Pass `--project <dir>` to install into a specific repository instead of your global user config:
 
 | harness (IDE & CLI) | global install destination | project install (`--project <dir>`) | adapter guide |
 |---|---|---|---|
@@ -35,7 +36,12 @@ Supported `<target>` values: `antigravity`, `opencode`, `vscode`, `copilot`, `co
 | **VS Code & Copilot CLI** (`copilot`) | `~/.copilot/` | `<dir>/.github/` | [vscode.md](./docs/harness/vscode.md) |
 | **OpenAI Codex** (`codex` CLI & App) | `~/.codex/` | `<dir>/.agents/skills/` + `AGENTS.md` | [codex.md](./docs/harness/codex.md) |
 | **Claude Code** (`claude` CLI) | `~/.claude/` | `<dir>/CLAUDE.md` + `skills/` | [claude-code.md](./docs/harness/claude-code.md) |
-| **Cursor** | `/add-plugin fmstack` (uses repo root) | — | — |
+| **Cursor** | `~/.cursor/skills/` (or `/add-plugin fmstack`) | `<dir>/.cursor/skills/` + `AGENTS.md` | — |
+| **Windsurf** | `~/.codeium/windsurf/skills/` | `<dir>/.windsurf/skills/` + `AGENTS.md` | — |
+| **Gemini CLI** | `~/.gemini/skills/` | `<dir>/.gemini/skills/` + `AGENTS.md` | — |
+| **Cline** | `~/.cline/skills/` | `<dir>/.cline/skills/` + `AGENTS.md` | — |
+| **Roo Code** | `~/.roo/skills/` | `<dir>/.roo/skills/` + `AGENTS.md` | — |
+| **Universal `AGENTS.md`** (`agents`: Kiro, Junie, Amp, Goose, Trae, Droid, Crush) | `~/.agents/skills/` + `AGENTS.md` | `<dir>/.agents/skills/` + `AGENTS.md` | — |
 
 Note: `automations/benny/` contains optional Cursor Automations templates and is skipped on non-Cursor harnesses (see each adapter guide).
 
