@@ -20,7 +20,7 @@
     "prepublishOnly": "node scripts/build-targets.mjs"
   },
   "bin": {
-    "fmstack": "./scripts/install.mjs"
+    "fmstack": "scripts/install.mjs"
   },
   "files": [
     "scripts/",
