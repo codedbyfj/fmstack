@@ -112,6 +112,14 @@ const STANDARD_TARGETS = [
     entryHint: '`.opencode/skills/fm-mode/SKILL.md` (or `~/.config/opencode/skills/fm-mode/SKILL.md`)',
   },
   {
+    target: 'pi',
+    label: 'Pi (pi.dev)',
+    harnessDoc: 'pi.md',
+    skillsRelPath: '.pi/skills',
+    agentsRelPath: '.pi/agents',
+    entryHint: '`.pi/skills/fm-mode/SKILL.md` (or `~/.pi/agent/skills/fm-mode/SKILL.md`)',
+  },
+  {
     target: 'codex',
     label: 'OpenAI Codex CLI & App',
     harnessDoc: 'codex.md',
@@ -144,7 +152,7 @@ export function buildAll() {
 if (import.meta.main) {
   buildAll();
   console.log(
-    'Built bundles in dist/: antigravity, opencode, vscode, codex, claude-code, cursor, windsurf, gemini-cli, cline, roo-code, agents'
+    'Built bundles in dist/: antigravity, opencode, pi, vscode, codex, claude-code, cursor, windsurf, gemini-cli, cline, roo-code, agents'
   );
   console.log(
     'Install with: node scripts/install.mjs <target|all> [--project <dir>]'

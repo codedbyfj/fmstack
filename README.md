@@ -1,6 +1,6 @@
 # fmstack
 
-**fmstack** brings rigorous, anti-slop engineering workflows, 24 core principles, and multi-agent playbooks to **Google Antigravity (IDE & `agy` CLI)**, **OpenCode**, **VS Code & Copilot CLI**, **OpenAI Codex**, **Claude Code**, and **Cursor**.
+**fmstack** brings rigorous, anti-slop engineering workflows, 24 core principles, and multi-agent playbooks to **Google Antigravity (IDE & `agy` CLI)**, **OpenCode**, **Pi (`pi.dev`)**, **VS Code & Copilot CLI**, **OpenAI Codex**, **Claude Code**, and **Cursor**.
 
 The goal is not to maximize lines of code — it's the opposite: write less, higher-quality, runtime-verified code across any AI coding harness.
 
@@ -27,12 +27,13 @@ node scripts/install.mjs --help
 node scripts/build-targets.mjs   # build dist/ bundles only
 ```
 
-Supported `<target>` values: `antigravity`, `opencode`, `vscode`, `copilot`, `codex`, `claude-code`, `cursor`, `windsurf`, `gemini-cli`, `cline`, `roo-code`, `agents`, or `all`. Pass `--project <dir>` to install into a specific repository instead of your global user config:
+Supported `<target>` values: `antigravity`, `opencode`, `pi`, `vscode`, `copilot`, `codex`, `claude-code`, `cursor`, `windsurf`, `gemini-cli`, `cline`, `roo-code`, `agents`, or `all`. Pass `--project <dir>` to install into a specific repository instead of your global user config:
 
 | harness (IDE & CLI) | global install destination | project install (`--project <dir>`) | adapter guide |
 |---|---|---|---|
 | **Google Antigravity** (`agy` CLI & IDE) | `~/.gemini/config/plugins/fmstack/` | `<dir>/.agents/skills/` | [antigravity.md](./docs/harness/antigravity.md) |
 | **OpenCode** (`opencode` CLI) | `~/.config/opencode/` | `<dir>/.opencode/` + `AGENTS.md` | [opencode.md](./docs/harness/opencode.md) |
+| **Pi** (`pi` CLI) | `~/.pi/agent/` | `<dir>/.pi/` + `AGENTS.md` | [pi.md](./docs/harness/pi.md) |
 | **VS Code & Copilot CLI** (`copilot`) | `~/.copilot/` | `<dir>/.github/` | [vscode.md](./docs/harness/vscode.md) |
 | **OpenAI Codex** (`codex` CLI & App) | `~/.codex/` | `<dir>/.agents/skills/` + `AGENTS.md` | [codex.md](./docs/harness/codex.md) |
 | **Claude Code** (`claude` CLI) | `~/.claude/` | `<dir>/CLAUDE.md` + `skills/` | [claude-code.md](./docs/harness/claude-code.md) |
@@ -116,7 +117,7 @@ when invoked it:
 
 the full rules and playbooks live in [`skills/fm-mode/SKILL.md`](./skills/fm-mode/SKILL.md).
 
-In **Cursor**, to keep [`/fm-mode`](./skills/fm-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. That makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), and it pairs well with Cursor's `/loop` command. In other harnesses (Antigravity, OpenCode, Copilot, Codex, Claude Code), invoke `/fm-mode` or reference `skills/fm-mode/SKILL.md` per the adapter guide.
+In **Cursor**, to keep [`/fm-mode`](./skills/fm-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. That makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), and it pairs well with Cursor's `/loop` command. In other harnesses (Antigravity, OpenCode, Pi, Copilot, Codex, Claude Code), invoke `/fm-mode`, `/skill:fm-mode`, or reference `skills/fm-mode/SKILL.md` per the adapter guide.
 
 ## skills
 
