@@ -50,6 +50,7 @@ Write the model config to the active harness's rule file:
 - **Claude Code:** `~/.claude/rules/fmstack-models.md`
 - **Google Antigravity (IDE & `agy` CLI):** `~/.gemini/config/plugins/fmstack/rules/AGENTS.md` (plain markdown, no YAML frontmatter)
 - **OpenCode (`opencode` CLI):** `~/.config/opencode/AGENTS.md` (or project `AGENTS.md`)
+- **Pi (`pi` CLI):** `~/.pi/agent/AGENTS.md` (or project `AGENTS.md`)
 - **OpenAI Codex (`codex` CLI):** `~/.codex/AGENTS.md` (or project `AGENTS.md`)
 - **VS Code & Copilot CLI:** `~/.copilot/copilot-instructions.md` (or project `.github/copilot-instructions.md`)
 

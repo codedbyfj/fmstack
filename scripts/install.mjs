@@ -12,6 +12,7 @@ const VALID_ACTIONS = new Set(['install', 'update', 'uninstall']);
 const TARGET_CHOICES = [
   { id: 'antigravity', label: 'Google Antigravity (IDE & agy CLI)' },
   { id: 'opencode', label: 'OpenCode' },
+  { id: 'pi', label: 'Pi (pi.dev)' },
   { id: 'vscode', label: 'VS Code & GitHub Copilot' },
   { id: 'codex', label: 'OpenAI Codex (CLI & App)' },
   { id: 'claude-code', label: 'Claude Code' },
@@ -140,6 +141,20 @@ function buildInstallPlan(target, projectDir) {
         ],
         merges: [['AGENTS.md', path.join(dest, 'AGENTS.md')]],
         next: `Run \`opencode\`${projectDir ? ` in ${projectDir}` : ''} and ask it to follow \`fm-mode\`.`,
+      };
+    })(),
+    pi: (() => {
+      const dest = projectDir ?? path.join(home, '.pi', 'agent');
+      const sub = projectDir ? '.pi' : '';
+      return {
+        bundle,
+        entries: [
+          { kind: 'shared-dir', src: '.pi/skills', dest: path.join(dest, sub, 'skills') },
+          { kind: 'shared-dir', src: '.pi/agents', dest: path.join(dest, sub, 'agents') },
+          { kind: 'file', src: 'docs/harness/pi.md', dest: path.join(dest, 'docs', 'harness', 'pi.md') },
+        ],
+        merges: [['AGENTS.md', path.join(dest, 'AGENTS.md')]],
+        next: `Run \`pi\`${projectDir ? ` in ${projectDir}` : ''} and invoke \`/skill:fm-mode\` (or ask it to follow \`fm-mode\`).`,
       };
     })(),
     vscode: (() => {
