@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import readline from 'node:readline/promises';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
 import { buildAll, copyFile } from './build-targets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -263,65 +264,165 @@ function printUsage() {
   console.log(`Targets: ${VALID_TARGETS.join(', ')}`);
 }
 
-async function promptTargets() {
-  console.log('Select IDEs/CLIs to install fmstack into:\n');
-  TARGET_CHOICES.forEach((choice, i) => {
-    console.log(`  ${i + 1}. ${choice.id.padEnd(13)} ${choice.label}`);
+export function reducePromptState(state, key, choices = TARGET_CHOICES) {
+  if (!key || state.status !== 'active') return state;
+
+  const { name, ctrl } = key;
+  if ((ctrl && name === 'c') || name === 'escape' || name === 'q') {
+    return { ...state, status: 'cancelled' };
+  }
+  if (name === 'return' || name === 'enter') {
+    return { ...state, status: 'confirmed' };
+  }
+
+  const count = choices.length;
+  if (count === 0) return state;
+
+  if (name === 'up' || name === 'k') {
+    return { ...state, cursor: (state.cursor - 1 + count) % count };
+  }
+  if (name === 'down' || name === 'j') {
+    return { ...state, cursor: (state.cursor + 1) % count };
+  }
+  if (name === 'space') {
+    const id = choices[state.cursor].id;
+    const selected = new Set(state.selected);
+    if (selected.has(id)) selected.delete(id);
+    else selected.add(id);
+    return { ...state, selected };
+  }
+  if (name === 'a') {
+    const selected =
+      state.selected.size === count
+        ? new Set()
+        : new Set(choices.map((choice) => choice.id));
+    return { ...state, selected };
+  }
+
+  return state;
+}
+
+function createStyler(enabled) {
+  const wrap = (code) => (text) => (enabled ? `\x1b[${code}m${text}\x1b[0m` : text);
+  return {
+    bold: wrap('1'),
+    dim: wrap('2'),
+    green: wrap('32'),
+    cyan: wrap('36'),
+  };
+}
+
+function formatPromptLines(state, action, choices, style) {
+  const lines = [`Select IDEs/CLIs to ${action} fmstack:`, ''];
+
+  choices.forEach((choice, i) => {
+    const isCursor = i === state.cursor;
+    const isSelected = state.selected.has(choice.id);
+    const pointer = isCursor ? style.cyan('❯') : ' ';
+    const box = isSelected ? style.green('[x]') : style.dim('[ ]');
+    const idText = isCursor ? style.bold(choice.id.padEnd(13)) : choice.id.padEnd(13);
+    lines.push(`  ${pointer} ${box} ${idText} ${choice.label}`);
   });
-  console.log(`  ${TARGET_CHOICES.length + 1}. ${'all'.padEnd(13)} Install into all targets\n`);
 
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    const answer = (await rl.question('Enter numbers (e.g. 1,6) or "all" [Enter to cancel]: ')).trim().toLowerCase();
-    if (!answer) return [];
-    if (answer === 'all' || answer === String(TARGET_CHOICES.length + 1)) return ALL_TARGETS;
+  lines.push('');
+  lines.push(
+    `  ${style.dim('[↑/↓] move  [Space] toggle  [a] all  [Enter] confirm  [Esc/q] cancel')}  (${state.selected.size} selected)`
+  );
+  return lines;
+}
 
-    const selected = new Set();
-    for (const part of answer.split(',')) {
-      const idx = Number.parseInt(part.trim(), 10);
-      if (Number.isNaN(idx) || idx < 1 || idx > TARGET_CHOICES.length) {
-        throw new Error(`Invalid selection: ${part.trim()}`);
-      }
-      selected.add(TARGET_CHOICES[idx - 1].id);
+async function promptTargets(action = 'install') {
+  const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
+  const style = createStyler(useColor);
+  let state = { cursor: 0, selected: new Set(), status: 'active' };
+  let renderedLines = 0;
+
+  const render = () => {
+    if (renderedLines > 0) {
+      process.stdout.write(`\x1b[${renderedLines}A`);
     }
-    return [...selected];
+    const lines = formatPromptLines(state, action, TARGET_CHOICES, style);
+    for (const line of lines) {
+      process.stdout.write(`\r\x1b[2K${line}\n`);
+    }
+    renderedLines = lines.length;
+  };
+
+  readline.emitKeypressEvents(process.stdin);
+  const wasRaw = Boolean(process.stdin.isRaw);
+  process.stdin.setRawMode(true);
+  process.stdin.resume();
+  process.stdout.write('\x1b[?25l');
+
+  try {
+    render();
+    await new Promise((resolve) => {
+      const onKeypress = (_str, key) => {
+        const next = reducePromptState(state, key, TARGET_CHOICES);
+        if (next === state) return;
+        state = next;
+        if (state.status !== 'active') {
+          process.stdin.off('keypress', onKeypress);
+          resolve();
+          return;
+        }
+        render();
+      };
+      process.stdin.on('keypress', onKeypress);
+    });
   } finally {
-    rl.close();
+    process.stdout.write('\x1b[?25h');
+    process.stdin.setRawMode(wasRaw);
+    process.stdin.pause();
+  }
+
+  if (state.status === 'cancelled' || state.selected.size === 0) return [];
+  return TARGET_CHOICES.map((c) => c.id).filter((id) => state.selected.has(id));
+}
+
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
   }
 }
 
-try {
-  const parsed = parseArgs(process.argv);
-  if (parsed.help) {
-    printUsage();
-    process.exit(0);
-  }
-
-  let targets;
-  if (!parsed.target) {
-    if (!process.stdin.isTTY || !process.stdout.isTTY) {
+if (isMainModule()) {
+  try {
+    const parsed = parseArgs(process.argv);
+    if (parsed.help) {
       printUsage();
-      process.exit(1);
-    }
-    targets = await promptTargets();
-    if (targets.length === 0) {
-      console.log('Cancelled.');
       process.exit(0);
     }
-  } else if (!VALID_TARGETS.includes(parsed.target)) {
+
+    let targets;
+    if (!parsed.target) {
+      if (!process.stdin.isTTY || !process.stdout.isTTY) {
+        printUsage();
+        process.exit(1);
+      }
+      targets = await promptTargets(parsed.action);
+      if (targets.length === 0) {
+        console.log('Cancelled.');
+        process.exit(0);
+      }
+    } else if (!VALID_TARGETS.includes(parsed.target)) {
+      printUsage();
+      process.exit(1);
+    } else {
+      targets = parsed.target === 'all' ? ALL_TARGETS : [parsed.target];
+    }
+
+    buildAll();
+
+    for (const t of targets) {
+      applyPlan(parsed.action, t, buildInstallPlan(t, parsed.projectDir));
+    }
+  } catch (err) {
+    console.error(`Command failed: ${err.message}`);
     printUsage();
     process.exit(1);
-  } else {
-    targets = parsed.target === 'all' ? ALL_TARGETS : [parsed.target];
   }
-
-  buildAll();
-
-  for (const t of targets) {
-    applyPlan(parsed.action, t, buildInstallPlan(t, parsed.projectDir));
-  }
-} catch (err) {
-  console.error(`Command failed: ${err.message}`);
-  printUsage();
-  process.exit(1);
 }
