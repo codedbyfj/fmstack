@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
-import { fileURLToPath } from 'node:url';
-import { buildAll, copyFile } from './build-targets.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
+import { copyFile } from './build-targets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const distRoot = path.join(root, 'dist');
@@ -232,7 +233,7 @@ function buildInstallPlan(target, projectDir) {
   return plans[normalized];
 }
 
-function applyPlan(action, name, plan) {
+function applyPlan(action, name, plan, log = console.log) {
   if (action === 'uninstall') {
     for (const item of plan.entries) {
       const src = path.join(plan.bundle, item.src);
@@ -243,7 +244,7 @@ function applyPlan(action, name, plan) {
     for (const [, dest] of plan.merges) {
       unmergeInstructionFile(dest);
     }
-    console.log(`[${name}] Uninstalled fmstack.`);
+    log(`[${name}] ${getActionCopy(action).done} fmstack.`);
     return;
   }
 
@@ -256,7 +257,7 @@ function applyPlan(action, name, plan) {
   for (const [relSrc, dest] of plan.merges) {
     mergeInstructionFile(path.join(plan.bundle, relSrc), dest);
   }
-  console.log(`[${name}] ${action === 'update' ? 'Updated' : 'Installed'} -> ${plan.next}`);
+  log(`[${name}] ${getActionCopy(action).done} -> ${plan.next}`);
 }
 
 function printUsage() {
@@ -302,6 +303,148 @@ export function reducePromptState(state, key, choices = TARGET_CHOICES) {
   return state;
 }
 
+export const ACTION_COPY = {
+  install: {
+    prompt: 'Select IDEs/CLIs to install fmstack:',
+    preparing: 'Preparing installation bundles...',
+    progress: 'Installing',
+    done: 'Installed',
+  },
+  update: {
+    prompt: 'Select IDEs/CLIs to update fmstack:',
+    preparing: 'Preparing update bundles...',
+    progress: 'Updating',
+    done: 'Updated',
+  },
+  uninstall: {
+    prompt: 'Select IDEs/CLIs to uninstall fmstack:',
+    preparing: 'Preparing uninstall manifest...',
+    progress: 'Uninstalling',
+    done: 'Uninstalled',
+  },
+};
+
+export function getActionCopy(action) {
+  return ACTION_COPY[action] ?? ACTION_COPY.install;
+}
+
+export const LOADING_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+
+export function formatLoadingLine(frameIndex, message, style, detail = '') {
+  const frame = LOADING_FRAMES[((frameIndex % LOADING_FRAMES.length) + LOADING_FRAMES.length) % LOADING_FRAMES.length];
+  const base = `  ${style.cyan(frame)} ${message}`;
+  return detail ? `${base} ${style.dim(detail)}` : base;
+}
+
+export function formatOscProgress(mode, percent = 0) {
+  if (mode === 'indeterminate') return '\x1b]9;4;3;0\x07';
+  if (mode === 'progress') {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    return `\x1b]9;4;1;${clamped}\x07`;
+  }
+  if (mode === 'clear') return '\x1b]9;4;0;0\x07';
+  return '';
+}
+
+export function createLoadingIndicator({ stream = process.stdout, useColor, intervalMs = 80 } = {}) {
+  if (!stream.isTTY) {
+    return {
+      start() {},
+      update() {},
+      log(line) {
+        stream.write(`${line}\n`);
+      },
+      stop() {},
+    };
+  }
+
+  const colorEnabled = useColor ?? !process.env.NO_COLOR;
+  const style = createStyler(Boolean(colorEnabled));
+  let frameIndex = 0;
+  let message = '';
+  let detail = '';
+  let timer = null;
+  let active = false;
+
+  const render = () => {
+    const line = formatLoadingLine(frameIndex, message, style, detail);
+    stream.write(`\r\x1b[2K${line}`);
+  };
+
+  return {
+    start(nextMessage, nextDetail = '') {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      frameIndex = 0;
+      message = nextMessage;
+      detail = nextDetail;
+      active = true;
+      stream.write('\x1b[?25l');
+      stream.write(formatOscProgress('indeterminate'));
+      render();
+      timer = setInterval(() => {
+        frameIndex = (frameIndex + 1) % LOADING_FRAMES.length;
+        render();
+      }, intervalMs);
+      timer.unref?.();
+    },
+
+    update(nextMessage, nextDetail = '', percent = null) {
+      message = nextMessage;
+      detail = nextDetail;
+      if (percent !== null) {
+        stream.write(formatOscProgress('progress', percent));
+      }
+      if (active) {
+        render();
+      }
+    },
+
+    log(text) {
+      if (!active) {
+        stream.write(`${text}\n`);
+        return;
+      }
+      stream.write(`\r\x1b[2K${text}\n`);
+      render();
+    },
+
+    stop() {
+      if (!active) return;
+      active = false;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      stream.write('\r\x1b[2K');
+      stream.write(formatOscProgress('clear'));
+      stream.write('\x1b[?25h');
+    },
+  };
+}
+
+function buildAllAsync() {
+  const buildTargetsUrl = pathToFileURL(path.join(import.meta.dirname, 'build-targets.mjs')).href;
+  const workerScript = `
+    import { workerData } from 'node:worker_threads';
+    const { buildAll } = await import(workerData.buildTargetsUrl);
+    buildAll();
+  `;
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(workerScript, {
+      eval: true,
+      workerData: { buildTargetsUrl },
+    });
+    worker.on('error', reject);
+    worker.on('exit', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`buildAll worker exited with code ${code}`));
+    });
+  });
+}
+
 function createStyler(enabled) {
   const wrap = (code) => (text) => (enabled ? `\x1b[${code}m${text}\x1b[0m` : text);
   return {
@@ -313,7 +456,7 @@ function createStyler(enabled) {
 }
 
 function formatPromptLines(state, action, choices, style) {
-  const lines = [`Select IDEs/CLIs to ${action} fmstack:`, ''];
+  const lines = [getActionCopy(action).prompt, ''];
 
   choices.forEach((choice, i) => {
     const isCursor = i === state.cursor;
@@ -415,10 +558,23 @@ if (isMainModule()) {
       targets = parsed.target === 'all' ? ALL_TARGETS : [parsed.target];
     }
 
-    buildAll();
+    const copy = getActionCopy(parsed.action);
+    const spinner = createLoadingIndicator();
+    try {
+      spinner.start(
+        copy.preparing,
+        `${targets.length} target${targets.length === 1 ? '' : 's'}`
+      );
+      await buildAllAsync();
 
-    for (const t of targets) {
-      applyPlan(parsed.action, t, buildInstallPlan(t, parsed.projectDir));
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i];
+        const percent = Math.round((i / targets.length) * 100);
+        spinner.update(`${copy.progress} ${t}...`, `${i + 1}/${targets.length}`, percent);
+        applyPlan(parsed.action, t, buildInstallPlan(t, parsed.projectDir), spinner.log);
+      }
+    } finally {
+      spinner.stop();
     }
   } catch (err) {
     console.error(`Command failed: ${err.message}`);
