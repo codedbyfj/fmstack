@@ -23,6 +23,7 @@ The remaining triggers live only here:
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → `/deslop` from the `cursor-team-kit` plugin. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
+- Building, editing, or reviewing UI → **better-interface** (full review), or the matching **better-ui**, **better-motion**, **better-typography**, **better-colors**, **better-accessibility**, **better-layout**, **better-writing** skill. UI diff/PR regression review → **interface-review**.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.

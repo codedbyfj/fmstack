@@ -4,7 +4,7 @@
 
 The goal is not to maximize lines of code — it's the opposite: write less, higher-quality, runtime-verified code across any AI coding harness.
 
-*(Forked from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan under the MIT License, rebranded and rebuilt for multi-harness IDE & CLI workflows.)*
+*(Forked from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan under the MIT License, rebranded and rebuilt for multi-harness IDE & CLI workflows. UI/interface skills vendored from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) by Jakub Krehel under the MIT License.)*
 
 ## install
 
@@ -153,6 +153,16 @@ In **Cursor**, to keep [`/fm-mode`](./skills/fm-mode/SKILL.md) on across turns, 
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
+| [`/better-interface`](./skills/better-interface/SKILL.md) | you want a screen, flow, or interface reviewed across accessibility, layout, writing, typography, color, UI polish, and motion with one ranked report. |
+| [`/better-ui`](./skills/better-ui/SKILL.md) | you want to polish surfaces and icons with exact values for border radius, optical alignment, shadows, and icon states. |
+| [`/better-motion`](./skills/better-motion/SKILL.md) | you want to decide what should animate and build it with exact duration, easing, scale, distance, and transition recipes. |
+| [`/better-typography`](./skills/better-typography/SKILL.md) | you want to set or review type scales, spacing, font features, wrapping, truncation, and punctuation. |
+| [`/better-colors`](./skills/better-colors/SKILL.md) | you want to build or check color systems: palettes, semantic tokens, format conversion, and contrast. |
+| [`/better-accessibility`](./skills/better-accessibility/SKILL.md) | you want to review and fix keyboard/focus behavior, ARIA, accessible names, forms, announcements, motion, and zoom against WCAG 2.2. |
+| [`/better-layout`](./skills/better-layout/SKILL.md) | you want to set grouping, alignment, reading order, responsive structure, and room for translated text. |
+| [`/better-writing`](./skills/better-writing/SKILL.md) | you want to write or review interface copy (labels, errors, empty states, confirmations). |
+| [`/interface-review`](./skills/interface-review/SKILL.md) | you want to review a branch, PR, or uncommitted change for interface regressions. |
+| [`/explain-interface`](./skills/explain-interface/SKILL.md) | you want an explanation of how a website, visual effect, or animation was built from a URL or screenshot. |
 | [`/setup-fmstack`](./skills/setup-fmstack/SKILL.md) | you want to pick which models fmstack uses per role. detects your models and writes a config rule. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
