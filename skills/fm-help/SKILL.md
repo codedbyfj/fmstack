@@ -100,6 +100,16 @@ The default answer is `/fm-mode`, which runs most of the others when its steps n
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
 | Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |
 | Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
+| Review a screen, flow, or interface across accessibility, layout, writing, typography, color, UI polish, and motion | [`/better-interface`](../better-interface/SKILL.md) |
+| Polish surfaces and icons (border radius, optical alignment, shadows, icon states) | [`/better-ui`](../better-ui/SKILL.md) |
+| Decide what should animate and build motion (duration, easing, enters, exits, shared layout, drag) | [`/better-motion`](../better-motion/SKILL.md) |
+| Set and review typography (type scale, spacing, font features, wrapping, truncation, punctuation) | [`/better-typography`](../better-typography/SKILL.md) |
+| Build and check color systems (palettes, semantic tokens, format conversion, contrast) | [`/better-colors`](../better-colors/SKILL.md) |
+| Review and fix keyboard, focus, ARIA, accessible names, forms, announcements, motion, and zoom (WCAG 2.2) | [`/better-accessibility`](../better-accessibility/SKILL.md) |
+| Set grouping, alignment, reading order, responsive structure, and room for translated text | [`/better-layout`](../better-layout/SKILL.md) |
+| Write and review interface copy (labels, errors, empty states, confirmations) | [`/better-writing`](../better-writing/SKILL.md) |
+| Review a branch, PR, or uncommitted change for interface regressions | [`/interface-review`](../interface-review/SKILL.md) |
+| Explain how a website, visual effect, or animation was built from a URL or screenshot | [`/explain-interface`](../explain-interface/SKILL.md) |
 | Find their way around fmstack | `/fm-help` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
