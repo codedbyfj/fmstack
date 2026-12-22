@@ -7,6 +7,8 @@
   "author": {
     "name": "fmstack"
   },
+  "homepage": "https://github.com/codedbyfj/fmstack",
+  "repository": "https://github.com/codedbyfj/fmstack",
   "license": "MIT",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
