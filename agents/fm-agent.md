@@ -2,7 +2,6 @@
 name: fm-agent
 description: Delegate subagent for code-writing and helper tasks spawned during a `/fm-mode` run. Use for delegates, not as the runner for `/fm-mode` itself. Spawn a fresh `fm-agent` for each new task, and resume one only in the strict cases that fm-mode's Subagents section names. Reads the `fm-mode` skill's `SKILL.md` in full before any work, including its inline Principles index. Substituting `generalPurpose` skips that read and drifts.
 is_background: true
-model: claude-opus-5-5-xhigh-fast
 ---
 
 # FM subagent
